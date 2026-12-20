@@ -1,0 +1,8 @@
+{
+  "appId": "com.sakcadag33.ilkokumaakademisi",
+  "appName": "İlk Okuma Akademisi",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
