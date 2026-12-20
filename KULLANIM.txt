@@ -1,0 +1,8 @@
+İlk Okuma ön deneme sürümü
+
+index.html dosyasını Android telefonda Chrome ile açın.
+Harflerim bölümünden çocuğun öğrendiği harfleri seçin.
+Seviye seçerek kelime çalışın. Dinle düğmesi cihazın Türkçe metin okuma özelliğini kullanır.
+Harfler, geçmiş ve tekrar listesi aynı tarayıcıda saklanır.
+
+Not: Bu sürüm web prototipidir, henüz APK değildir. Kelime havuzu örnek amaçlı sınırlıdır; sonraki geliştirmede genişletilip pedagojik olarak kontrol edilecektir.
