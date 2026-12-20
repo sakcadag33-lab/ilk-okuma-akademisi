@@ -31,6 +31,7 @@ jobs:
           cp index.html www/index.html
           cp manifest.webmanifest www/manifest.webmanifest
           cp service-worker.js www/service-worker.js
+          curl -L --fail --retry 3 "https://raw.githubusercontent.com/bilalozdemir/tr-word-list/master/files/words.json" -o www/tdk-words.json
       - name: Create Android project
         run: npx cap add android
       - name: Sync web app
