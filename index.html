@@ -139,7 +139,7 @@ $("checkUpdate").onclick=async()=>{
  }catch(err){status.textContent="Güncelleme kontrol edilemedi. İnternet bağlantısını kontrol et.";console.error(err);}
  finally{btn.disabled=false;}
 };
-$("reset").onclick=()=>{if(confirm("Öğrenme geçmişi, tekrarlar ve seçili harfler varsayılana dönsün mü?")){state={letters:defaultLetters,history:{},review:[],completed:[]};persist();render();renderStats();renderAlphabet()}};
+$("reset").onclick=()=>{if(confirm("Öğrenme geçmişi, tekrarlar ve seçili harfler varsayılana dönsün mü?")){state={letters:defaultLetters,history:{},review:[],completed:[],selectedWords:null};persist();render();renderStats();renderAlphabet()}};
 render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
 </script></body></html>
