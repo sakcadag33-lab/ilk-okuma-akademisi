@@ -19,3 +19,6 @@ Bu ilk prototipteki kelime havuzu sınırlıdır ve pedagojik olarak genişletil
 5. Android APK ve kalıcı veri saklama altyapısı hazırlanacak.
 
 Ödül, puan veya rozet sistemi planlanmamaktadır.
+
+
+Android APK builds are generated automatically by the GitHub Actions workflow `Build Android APK` after pushes to `main`.
