@@ -9,9 +9,9 @@
 <div class="card"><b>Bu aşamadaki kelimeler</b><div class="chips" id="wordList"></div><p class="small">Kelime havuzu, yalnızca ebeveynin seçtiği harflerden oluşan örneklerden gösterilir.</p></div>
 <div class="card"><b>Harf sesini çalış</b><p class="muted">Bir harf seç; sesini dinle ve tekrar et.</p><div class="chips" id="quickLetters"></div><div id="soundLetter" class="letterSound">A</div><div id="soundHint" class="meaning">A harfinin sesi</div><div class="actions" style="justify-content:center"><button id="letterHear" class="primary">🔊 Harf sesini dinle</button></div></div>
 </section>
-<section id="letters" class="hide"><div class="card"><h3>Öğrendiği harfleri seç</h3><p class="muted">Yalnızca burada işaretlenen harfleri içeren kelimeler çocuğa gösterilir. Yeni harf öğrendikçe ekleyebilirsin.</p><div class="letters" id="alphabet"></div><button id="saveLetters" class="primary">Harfleri kaydet</button> <span class="small" id="letterCount"></span><p class="notice small">Not: Türkçe harfler ayrı değerlendirilir. Örneğin I ve İ, O ve Ö farklı harflerdir.</p></div></section>
+<section id="letters" class="hide"><div class="card"><h3>Öğrendiği harfleri seç</h3><p class="muted">Alfabedeki tüm harfler burada. Yalnızca işaretlediğin harflerin tamamı kullanılarak yazılmış kelimeler gösterilir. Yeni harf öğrendikçe ekleyebilirsin.</p><div class="letters" id="alphabet"></div><button id="saveLetters" class="primary">Harfleri kaydet</button> <span class="small" id="letterCount"></span><p class="notice small">Not: Türkçe harfler ayrı değerlendirilir. Örneğin I ve İ, O ve Ö farklı harflerdir.</p></div></section>
 <section id="review" class="hide"><div class="card"><h3>Tekrar zamanı</h3><p class="muted">Daha önce işaretlenen kelimeler burada yeniden çalışılır.</p><div class="chips" id="reviews"></div><p id="emptyReview" class="muted">Henüz tekrar listesinde kelime yok.</p><div class="actions"><button id="reviewNext" class="primary">Tekrar kelimesini aç</button></div></div></section>
-<section id="parent" class="hide"><div class="card"><h3>Öğrenme özeti</h3><p id="stats"></p><p id="letterSummary" class="muted"></p><button id="export">İlerlemeyi yedekle</button> <button id="importBtn">Yedekten geri yükle</button><input id="importFile" type="file" accept="application/json" class="hide"><p class="small">Veriler bu cihazın tarayıcısında saklanır. Tarayıcı verileri silinirse yedek dosyasını kullanabilirsin.</p></div><div class="card"><h3>Ebeveyn ayarları</h3><button id="reset">Öğrenme geçmişini sıfırla</button></div></section>
+<section id="parent" class="hide"><div class="card"><h3>Öğrenme özeti</h3><p id="stats"></p><p id="letterSummary" class="muted"></p><button id="export">İlerlemeyi yedekle</button> <button id="importBtn">Yedekten geri yükle</button><input id="importFile" type="file" accept="application/json" class="hide"><p class="small">Seçtiğin harfler ve öğrenme geçmişi bu cihazda otomatik hatırlanır. Başka telefonda aynı seçimleri kullanmak için yedek alıp geri yükleyebilirsin.</p></div><div class="card"><h3>Ebeveyn ayarları</h3><button id="reset">Öğrenme geçmişini sıfırla</button></div></section>
 </main>
 <script>
 const alphabet=[..."ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ"];
@@ -24,11 +24,11 @@ const words=[
 ];
 const sentenceBank=[["Ali ata bak.","A-li / a-ta / bak"],["Ela elma al.","E-la / el-ma / al"],["Ece top al.","E-ce / top / al"],["Anne su al.","An-ne / su / al"],["Baba eve gel.","Ba-ba / e-ve / gel"],["Kedi mama ye.","Ke-di / ma-ma / ye"],["Ali kitap al.","A-li / ki-tap / al"],["Ela kalem al.","E-la / ka-lem / al"]];
 const soundMap={A:"a",B:"bı",C:"cı",Ç:"çı",D:"dı",E:"e",F:"fı",G:"gı",Ğ:"yumuşak ge; tek başına belirgin ses vermez",H:"hı",I:"ı",İ:"i",J:"jı",K:"kı",L:"lll",M:"mmm",N:"nnn",O:"o",Ö:"ö",P:"pı",R:"rrr",S:"sss",Ş:"şşş",T:"tı",U:"u",Ü:"ü",V:"vı",Y:"yı",Z:"zzz"};
-const defaultLetters=["A","E","L","T"];
+const defaultLetters=[];
 let state=load(),stage=0,pos=0,currentReview=null,chosenSound="A";
 function load(){try{return JSON.parse(localStorage.getItem("ilkOkumaV2"))||{letters:defaultLetters,history:{},review:[],completed:[]}}catch{return{letters:defaultLetters,history:{},review:[],completed:[]}}}
 function persist(){localStorage.setItem("ilkOkumaV2",JSON.stringify(state))}
-function charsOK(t){return [...t.toLocaleUpperCase("tr-TR").replace(/[^A-ZÇĞİÖŞÜ]/g,"")].every(c=>state.letters.includes(c))}
+function charsOK(t){const chars=[...t.toLocaleUpperCase("tr-TR").replace(/[^A-ZÇĞİÖŞÜ]/g,"")];return chars.length>0&&chars.every(c=>state.letters.includes(c))}
 function validWords(){return words.filter(w=>charsOK(w[0]))}
 function validSentences(){return sentenceBank.filter(s=>charsOK(s[0]))}
 function stages(){return [{name:"Kısa kelimeler",len:"2–3 harf",items:validWords().filter(w=>w[3]<=3)},{name:"4–5 harfli kelimeler",len:"4–5 harf",items:validWords().filter(w=>w[3]>=4&&w[3]<=5)},{name:"Uzun kelimeler",len:"6+ harf",items:validWords().filter(w=>w[3]>=6)},{name:"Basit cümleler",len:"Cümle",items:validSentences()}]}
