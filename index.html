@@ -23,7 +23,8 @@ button:disabled{opacity:.4}
 .word{font-size:clamp(46px,12vw,70px);color:#4d56ce;letter-spacing:3px}
 .syll{color:#e16b91}
 .picture{font-size:64px;text-align:center;margin:4px auto 0;min-height:76px;filter:drop-shadow(0 5px 4px #26334d18)}
-.meaning{min-height:20px}
+.meaning{min-height:0;display:none}
+.parent-feedback{margin-top:14px;padding-top:12px;border-top:1px dashed #d8dced}.parent-feedback .small{margin-bottom:9px}.feedback-btn{font-size:16px;font-weight:800;padding:13px 16px}.feedback-good{background:#d9f5e5;color:#17623b}.feedback-try{background:#fff0e8;color:#9b4b38}
 .chip{background:#fff1d9;color:#77511c}
 .letterSound{color:#5968e9}
 .notice{background:#fff3d9;color:#79561b}
@@ -32,7 +33,7 @@ button:disabled{opacity:.4}
 </style></head><body><header><h1>📚 İlk Okuma Akademisi</h1><p>Harfleri tanı, heceleri birleştir, kelimeleri oku.</p><nav class="tabs"><button class="active" data-tab="study">Çalış</button><button data-tab="letters">Harflerim</button><button data-tab="review">Tekrar</button><button data-tab="parent">Ebeveyn</button></nav></header><main>
 <section id="study">
 <div class="card"><div class="small">KENDİLİĞİNDEN İLERLEYEN OKUMA PLANI</div><h3 id="stageTitle">Başlangıç</h3><div class="bar"><i id="progress"></i></div><p id="stageInfo" class="muted"></p><div class="levels" id="stages"></div></div>
-<div class="card"><div class="small" id="counter"></div><div id="picture" class="picture" aria-label="Kelime resmi">📖</div><div id="word" class="word">EL</div><div id="syll" class="syll">EL</div><div id="meaning" class="meaning"></div><div class="actions" style="justify-content:center"><button id="hear">🔊 Kelimeyi dinle</button><button id="syllHear">Hece hece dinle</button></div><div class="actions" style="justify-content:center"><button id="known" class="primary">✓ Okudum</button><button id="again">↻ Tekrar listesine ekle</button><button id="next">Sonraki</button></div></div>
+<div class="card"><div class="small" id="counter"></div><div id="picture" class="picture" aria-label="Kelime resmi">📖</div><div id="word" class="word">EL</div><div id="syll" class="syll">EL</div><div id="meaning" class="meaning"></div><div class="actions" style="justify-content:center"><button id="hear">🔊 Kelimeyi dinle</button><button id="syllHear">Hece hece dinle</button></div><div class="actions" style="justify-content:center"><button id="known" class="primary">✓ Okudum</button><button id="again">↻ Tekrar listesine ekle</button><button id="next">Sonraki</button></div><div class="parent-feedback"><div class="small">👨‍👩‍👧 EBEVEYN DEĞERLENDİRMESİ</div><div class="actions" style="justify-content:center"><button id="parentCorrect" class="feedback-btn feedback-good">👏 Doğru okudu</button><button id="parentTry" class="feedback-btn feedback-try">😟 Tekrar çalışalım</button></div></div></div>
 <div class="card"><b>Bu aşamadaki kelimeler</b><div class="chips" id="wordList"></div><p class="small">Kelime havuzu, yalnızca ebeveynin seçtiği harflerden oluşan örneklerden gösterilir.</p></div>
 <div class="card"><b>Harf sesini çalış</b><p class="muted">Bir harf seç; sesini dinle ve tekrar et.</p><div class="chips" id="quickLetters"></div><div id="soundLetter" class="letterSound">A</div><div id="soundHint" class="meaning">A harfinin sesi</div><div class="actions" style="justify-content:center"><button id="letterHear" class="primary">🔊 Harfin sesini dinle</button><button id="letterNameHear">🔤 Harf adını dinle</button></div></div>
 </section>
@@ -96,6 +97,21 @@ function renderQuickLetters(){$("quickLetters").innerHTML=state.letters.map(c=>`
 function showSound(){$("soundLetter").textContent=chosenSound;$("soundHint").textContent=chosenSound==="Ğ"?"Yumuşak ge tek başına belirgin bir ses vermez.":"Harf sesi: "+(soundMap[chosenSound]||chosenSound)+" · Harf adı: "+letterNames[chosenSound];$("letterHear").disabled=chosenSound==="Ğ"}
 function markRead(){let item=currentItems()[pos];if(!item)return;let key=item[0];state.history[key]=(state.history[key]||0)+1;state.review=state.review.filter(x=>x!==key);if(state.history[key]>=2&&!state.completed.includes(key))state.completed.push(key);persist();pos++;if(pos>=currentItems().length)pos=0;render()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["study","letters","review","parent"].forEach(id=>$(id).classList.toggle("hide",id!==b.dataset.tab));if(b.dataset.tab==="letters")renderAlphabet();if(b.dataset.tab==="review")renderReview();if(b.dataset.tab==="parent")renderStats()});
+async function playApplause(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=new AC();if(ctx.state==="suspended")await ctx.resume();
+  const duration=1.15,rate=ctx.sampleRate,length=Math.floor(rate*duration);
+  const buffer=ctx.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++){const t=i/rate;let envelope=0;for(const hit of [.04,.16,.29,.43,.58,.72,.88,1.02]){const d=t-hit;if(d>=0&&d<.075)envelope=Math.max(envelope,Math.exp(-d*48)*Math.min(1,d*180));}data[i]=(Math.random()*2-1)*envelope*.72;}
+  const src=ctx.createBufferSource();src.buffer=buffer;
+  const filter=ctx.createBiquadFilter();filter.type="highpass";filter.frequency.value=650;
+  const gain=ctx.createGain();gain.gain.value=.9;src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();
+  src.onended=()=>ctx.close();
+ }catch(e){console.warn("Alkış sesi çalınamadı",e);}
+}
+$("parentCorrect").onclick=playApplause;
+$("parentTry").onclick=()=>say("Aaaa... Bir daha deneyelim.",.9);
 $("hear").onclick=()=>{let x=currentItems()[pos];if(x)say(x[0])};$("syllHear").onclick=()=>{let x=currentItems()[pos];if(x)say(x[1].replace(/[-/]/g," ... "))};$("known").onclick=markRead;$("next").onclick=()=>{let a=currentItems();if(a.length){pos=(pos+1)%a.length;renderCard()}};$("again").onclick=()=>{let x=currentItems()[pos];if(x&&!state.review.includes(x[0]))state.review.push(x[0]);persist();renderReview()};
 function renderAlphabet(){$("alphabet").innerHTML=alphabet.map(c=>`<button data-letter="${c}" class="${state.letters.includes(c)?'on':''}">${c}</button>`).join("");document.querySelectorAll("[data-letter]").forEach(b=>b.onclick=()=>{let c=b.dataset.letter;state.letters=state.letters.includes(c)?state.letters.filter(x=>x!==c):[...state.letters,c];renderAlphabet()});$("letterCount").textContent=state.letters.length+" harf seçili";$("eligibleCount").textContent="Seçili harflerle uygun kelime: "+words.filter(w=>charsOK(w[0])).length;renderSelectableWords()}
 $("saveLetters").onclick=()=>{persist();stage=0;pos=0;render();alert("Harfler kaydedildi. Yeni kelimeler seçimine göre açıldı.")};
