@@ -25,6 +25,12 @@ jobs:
           java-version: "21"
       - name: Install dependencies
         run: npm install
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp service-worker.js www/service-worker.js
       - name: Create Android project
         run: npx cap add android
       - name: Sync web app
